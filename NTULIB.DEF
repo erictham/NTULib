@@ -1,0 +1,25 @@
+;***************************************************************************
+; File: NTULIB.def
+;
+; Purpose: Definition file for NTULIB.xll project
+;***************************************************************************
+
+LIBRARY NTULIB.XLL
+
+EXPORTS
+	xlAutoOpen
+	xlAutoClose
+	xlAutoRegister12
+	xlAutoAdd
+	xlAutoRemove
+	xlAddInManagerInfo12
+	fShowDialog
+	fDance
+	fDialog
+	fExit
+	BlackScholes
+    BSDelta
+    BSGamma
+    BSVega
+    BSTheta
+    BSRho

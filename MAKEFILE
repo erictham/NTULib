@@ -1,0 +1,97 @@
+!if "$(TYPE)" == ""
+TYPE=DEBUG
+!endif
+
+SDKDIR  =   ..\..
+NTULIBDIR=	.
+!if "$(PLATFORM)" == "Win32" || "$(PLATFORM)" == "x86" || "$(PLATFORM)" == ""
+NTULIBBUILDDIR = $(NTULIBDIR)\$(TYPE)
+PREVDIR = .\..
+TARGETLIBDIR = $(PREVDIR)\$(SDKDIR)\lib
+DLLDEF_FLAGS = -def:$(PREVDIR)\NTULIB.def
+!else
+NTULIBBUILDDIR = $(NTULIBDIR)\$(PLATFORM)\$(TYPE)
+PREVDIR = .\..\..
+TARGETLIBDIR = $(PREVDIR)\$(SDKDIR)\lib\$(PLATFORM)
+DLLDEF_FLAGS =
+!endif
+TARGETINCDIR = $(SDKDIR)\include
+TARGETSRCDIR = $(SDKDIR)\src
+
+PROJ = NTULIB
+
+COPY=copy /Y
+
+!if "$(RM)" == ""
+RM=-del /f /q
+!endif
+
+!if "$(RMDIR)" == ""
+RMDIR=-rd /S /Q
+!endif
+
+all : TARGET_DELIVER
+
+NTULIB_BINARY   = $(PROJ).xll
+NTULIB_PDB	 = $(NTULIBBUILDDIR)\$(PROJ).pdb     
+NTULIB_INCLUDE  = /I"$(NTULIBDIR)" /I"$(TARGETINCDIR)" /I"$(TARGETSRCDIR)" /I"$(SDKDIR)\samples\frmwrk"
+
+!if "$(TYPE)" == "DEBUG"
+NTULIB_LIBS = msvcrtd.lib  kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib $(MAKEDIR)\Frmwrk32.lib $(MAKEDIR)\xlcall32.lib
+!else
+NTULIB_LIBS = msvcrt.lib  kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib $(MAKEDIR)\Frmwrk32.lib $(MAKEDIR)\xlcall32.lib
+!endif
+
+!if "$(TYPE)" == "DEBUG"
+NTULIB_LIB_OPTS = /OUT:$(NTULIB_BINARY)  /subsystem:windows $(DLLDEF_FLAGS) /DEBUG /INCREMENTAL:NO
+!else
+NTULIB_LIB_OPTS = /OUT:$(NTULIB_BINARY)  /subsystem:windows $(DLLDEF_FLAGS) /RELEASE /NODEFAULTLIB:msvcrtd.lib /OPT:NOICF
+!endif
+
+!if "$(TYPE)" == "DEBUG"
+NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS" /D "_DEBUG" 
+!else
+NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS" /D "NDEBUG"
+!endif
+
+NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "NTULIB.res"
+
+.SUFFIXES:	.cpp .c .obj
+
+!if "$(TYPE)" == "DEBUG"
+CPPFLAGS        =/Od /W3 /WX /EHsc /Zi /MDd /Fd"$(NTULIB_PDB)" /Fo"$(NTULIBBUILDDIR)\\"
+!else
+CPPFLAGS        =/W3 /WX /EHsc /MD /Fo"$(NTULIBBUILDDIR)\\"
+!endif
+
+minclean:
+	$(RM) "$(NTULIBBUILDDIR)\*.obj" 1>nul 2>nul
+	$(RM) "$(NTULIBBUILDDIR)\*.lib" 1>nul 2>nul
+	$(RM) "$(NTULIBBUILDDIR)\*.exp" 1>nul 2>nul
+	$(RM) "$(NTULIBBUILDDIR)\*.manifest" 1>nul 2>nul
+	$(RM) "$(NTULIBBUILDDIR)\*.res" 1>nul 2>nul
+!if "$(TYPE)" == "DEBUG"
+	$(RM) "$(NTULIBBUILDDIR)\*.pdb" 1>nul 2>nul
+!endif
+
+clean: 
+	$(RM) "$(NTULIBBUILDDIR)\*.*" 1>nul 2>nul
+	$(RMDIR) $(NTULIBBUILDDIR) 1>nul 2>nul
+	
+"$(NTULIBBUILDDIR)":
+	if not exist "$(NTULIBBUILDDIR)" mkdir "$(NTULIBBUILDDIR)"
+
+TARGET_DELIVER: "$(NTULIBBUILDDIR)" $(NTULIB_OBJ)
+	cd $(NTULIBBUILDDIR)
+	link.exe /DLL /manifest /nologo $(NTULIB_OBJ) $(NTULIB_LIB_OPTS) $(NTULIB_LIBS)
+	mt.exe /nologo /outputresource:"$(NTULIB_BINARY);#2" /manifest "$(NTULIB_BINARY).manifest"
+	
+.cpp.obj:
+	$(CPP) /nologo $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<
+
+.c.obj:
+	$(CPP) /nologo $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<	
+	
+NTULIB.res: $(NTULIBDIR)\NTULIB.rc
+	$(RC) $(RCOPTS) /d "NDEBUG" /Fo"$(NTULIBBUILDDIR)\NTULIB.res" $(NTULIB_INCLUDE) NTULIB.rc
+	
