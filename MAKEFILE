@@ -54,7 +54,7 @@ NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS
 NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS" /D "NDEBUG"
 !endif
 
-NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "NTULIB.res"
+NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "YieldCurve.obj" "gordonModel.obj" "NTULIB.res"
 
 .SUFFIXES:	.cpp .c .obj
 

@@ -1,0 +1,25 @@
+Help links for the help_topic column ([7]) of g_rgWorksheetFuncs in NTULIB.C
+
+Replace YOUR-GITHUB-NAME and YOUR-REPO with your GitHub user name and repository name,
+e.g. https://ericntu.github.io/NTUFinLab/. The !0 at the end is required by Excel.
+
+In each row, column [7] is the 8th string, currently L"":
+  { L"BlackScholes", L"BBBBBBB", L"BlackScholes", L"Spot,...", L"1", L"NTUFinLab Add-In", L"", <help_topic here>, ...
+
+BlackScholes          L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/blackscholes.html!0"
+BSDelta               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bsdelta.html!0"
+BSGamma               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bsgamma.html!0"
+BSVega                L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bsvega.html!0"
+BSTheta               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bstheta.html!0"
+BSRho                 L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bsrho.html!0"
+BSImpliedVol          L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/bsimpliedvol.html!0"
+BinomialCRR           L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/binomialcrr.html!0"
+Curve                 L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-curve.html!0"
+CurveDF               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-curvedf.html!0"
+CurveZero             L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-curvezero.html!0"
+CurveFwd              L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-curvefwd.html!0"
+CurvePV               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-pv.html!0"
+BSCurve               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/ntu-bscurve.html!0"
+GordonGrowth          L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordongrowth.html!0"
+GordonTwoStage        L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordontwostage.html!0"
+GordonTwoStageDetail  L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordontwostagedetail.html!0"

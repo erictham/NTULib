@@ -1,0 +1,5 @@
+title: NTUFinLab
+description: Excel functions for option pricing, yield curves and equity valuation
+theme: minima
+header_pages:
+  - conventions.md

@@ -13,13 +13,18 @@ EXPORTS
 	xlAutoAdd
 	xlAutoRemove
 	xlAddInManagerInfo12
-	fShowDialog
-	fDance
-	fDialog
-	fExit
+	BinomialCRR
 	BlackScholes
     BSDelta
     BSGamma
     BSVega
     BSTheta
     BSRho
+	Curve
+	CurveDF
+	CurveZero
+	CurveFwd
+	CurvePV
+	GordonGrowth
+	GordonTwoStage
+	GordonTwoStageDetail

@@ -123,8 +123,10 @@ nmake -f makefile clean</NMakeCleanCommandLine>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="gordonModel.cpp" />
     <ClCompile Include="NTULIB.C" />
     <ClCompile Include="Vanillaprice.cpp" />
+    <ClCompile Include="YieldCurve.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="MAKEFILE" />
@@ -133,7 +135,9 @@ nmake -f makefile clean</NMakeCleanCommandLine>
   <ItemGroup>
     <ClInclude Include="FRAMEWRK.H" />
     <ClInclude Include="NTULIB.H" />
+    <ClInclude Include="ObjectStore.H" />
     <ClInclude Include="xlcall.h" />
+    <ClInclude Include="YieldCurve.H" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="NTULIB.RC" />

@@ -21,6 +21,12 @@
     <ClCompile Include="Vanillaprice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="YieldCurve.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="gordonModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="NTULIB.DEF">
@@ -38,6 +44,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="FRAMEWRK.H">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="YieldCurve.H">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ObjectStore.H">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
