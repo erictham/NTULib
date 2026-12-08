@@ -4,7 +4,7 @@ NTUFinLab (formerly NTULib) is an Excel add-in (XLL) written in C and C++ with t
 XLL SDK. It adds worksheet functions for option pricing, option Greeks, yield curves and equity
 valuation, for teaching derivatives and financial modelling at Nanyang Business School, NTU.
 
-**Function documentation:** https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/
+**Function documentation:** https://erictham.github.io/YOUR-REPO/
 (source in [`docs/`](docs/))
 
 > The rename from NTULib to NTUFinLab is in progress: the source files and the built add-in are
