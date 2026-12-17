@@ -104,6 +104,8 @@ nmake -f makefile all</NMakeReBuildCommandLine>
 SET PLATFORM=$(Platform)
 nmake -f makefile clean</NMakeCleanCommandLine>
     <NMakeOutput />
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)h;%(AdditionalIncludeDirectories)</IncludePath>
+    <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(Platform)\$(Configuration)\</OutDir>
@@ -119,13 +121,17 @@ nmake -f makefile all</NMakeReBuildCommandLine>
 SET PLATFORM=$(Platform)
 nmake -f makefile clean</NMakeCleanCommandLine>
     <NMakeOutput />
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)h;%(AdditionalIncludeDirectories)</IncludePath>
+    <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="gordonModel.cpp" />
     <ClCompile Include="NTULIB.C" />
+    <ClCompile Include="Sentiment_core.cpp" />
     <ClCompile Include="Vanillaprice.cpp" />
+    <ClCompile Include="Xll_sentiment.cpp" />
     <ClCompile Include="YieldCurve.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -134,8 +140,10 @@ nmake -f makefile clean</NMakeCleanCommandLine>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FRAMEWRK.H" />
+    <ClInclude Include="h\ntu_sentiment_xll.h" />
     <ClInclude Include="NTULIB.H" />
     <ClInclude Include="ObjectStore.H" />
+    <ClInclude Include="Sentiment_core.hpp" />
     <ClInclude Include="xlcall.h" />
     <ClInclude Include="YieldCurve.H" />
   </ItemGroup>

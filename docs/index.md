@@ -5,9 +5,9 @@ title: NTUFinLab
 # NTUFinLab Excel functions
 
 NTUFinLab is an Excel add-in from Nanyang Business School with worksheet functions for
-option pricing, option Greeks, yield curves and equity valuation. Type the function name
-in a cell like any built-in Excel function, or find them under **NTUFinLab Add-In** in
-**Formulas → Insert Function**.
+option pricing, option Greeks, yield curves, equity valuation and text sentiment. Type the function name
+in a cell like any built-in Excel function, or find them under **NTUFinLab Add-In** (sentiment functions:
+**NTUFinLab Text**) in **Formulas → Insert Function**.
 
 Before you start, read the [conventions](conventions.md) for how rates, times and dates are entered.
 
@@ -62,3 +62,22 @@ NTUFinLab runs on Excel for Windows. It does not run on Excel for Mac or Excel o
 | [GordonGrowth](functions/gordongrowth.md) | Value per share from the single-stage Gordon growth (constant-growth dividend discount) model. |
 | [GordonTwoStage](functions/gordontwostage.md) | Value per share from a two-stage dividend discount model: one growth rate for a number of years, then a lower growth rate forever. |
 | [GordonTwoStageDetail](functions/gordontwostagedetail.md) | The components of the two-stage dividend discount value: PV of stage-1 dividends, terminal value, and their shares. |
+
+### Text sentiment
+
+Start with the [Text sentiment guide](sentiment.md), which explains the two approaches and when to use each.
+
+| Function | What it does |
+|---|---|
+| [NTU_SENTIMENT](functions/ntu-sentiment.md) | Sentiment score of a text from −1 to +1, from a built-in word list with negation and emphasis rules. |
+| [NTU_SENTIMENT_LABEL](functions/ntu-sentiment-label.md) | Positive, Negative or Neutral for a text, from its NTU_SENTIMENT score. |
+| [NTU_SENTIMENT_DETAIL](functions/ntu-sentiment-detail.md) | The score, positive and negative shares, and number of scored words for a text. |
+| [NTU_NB_TRAIN](functions/ntu-nb-train.md) | Trains a Naive Bayes text classifier on labelled examples and returns a handle. |
+| [NTU_NB_PREDICT](functions/ntu-nb-predict.md) | The most likely label for a text, from a trained model. |
+| [NTU_NB_PROBA](functions/ntu-nb-proba.md) | Probability of one label, or of every label, for a text. |
+| [NTU_NB_TOPWORDS](functions/ntu-nb-topwords.md) | The words that point most strongly to a label. |
+| [NTU_NB_INFO](functions/ntu-nb-info.md) | Summary of a trained model: training size, settings and labels. |
+| [NTU_NB_SAVE](functions/ntu-nb-save.md) | Saves a trained model to a file. |
+| [NTU_NB_LOAD](functions/ntu-nb-load.md) | Loads a saved model and returns a handle. |
+
+The scorer's vocabulary is listed on the [built-in word list](sentiment-lexicon.md) page.

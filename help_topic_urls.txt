@@ -23,3 +23,15 @@ BSCurve               L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/n
 GordonGrowth          L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordongrowth.html!0"
 GordonTwoStage        L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordontwostage.html!0"
 GordonTwoStageDetail  L"https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/functions/gordontwostagedetail.html!0"
+
+Sentiment functions (xll_sentiment.cpp, help topic set in the specs() table, not in NTULIB.C):
+NTU_SENTIMENT         L"https://erictham.github.io/NTULib/functions/ntu-sentiment.html!0"
+NTU_SENTIMENT_LABEL   L"https://erictham.github.io/NTULib/functions/ntu-sentiment-label.html!0"
+NTU_SENTIMENT_DETAIL  L"https://erictham.github.io/NTULib/functions/ntu-sentiment-detail.html!0"
+NTU_NB_TRAIN          L"https://erictham.github.io/NTULib/functions/ntu-nb-train.html!0"
+NTU_NB_PREDICT        L"https://erictham.github.io/NTULib/functions/ntu-nb-predict.html!0"
+NTU_NB_PROBA          L"https://erictham.github.io/NTULib/functions/ntu-nb-proba.html!0"
+NTU_NB_TOPWORDS       L"https://erictham.github.io/NTULib/functions/ntu-nb-topwords.html!0"
+NTU_NB_INFO           L"https://erictham.github.io/NTULib/functions/ntu-nb-info.html!0"
+NTU_NB_SAVE           L"https://erictham.github.io/NTULib/functions/ntu-nb-save.html!0"
+NTU_NB_LOAD           L"https://erictham.github.io/NTULib/functions/ntu-nb-load.html!0"

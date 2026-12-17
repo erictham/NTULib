@@ -3,3 +3,4 @@ description: Excel functions for option pricing, yield curves and equity valuati
 theme: minima
 header_pages:
   - conventions.md
+  - sentiment.md

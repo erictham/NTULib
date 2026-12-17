@@ -44,6 +44,9 @@ Different groups of functions signal bad inputs in different ways:
 | NTU.Curve | Text starting with **#Error:** explaining the problem |
 | NTU.CurveDF, CurveZero, CurveFwd, PV, BSCurve | **#REF!** for a missing or invalid curve; **#NUM!** or **#VALUE!** for other inputs |
 | GordonGrowth, GordonTwoStage, GordonTwoStageDetail | **#NUM!** |
+| NTU_SENTIMENT, NTU_SENTIMENT_LABEL, NTU_SENTIMENT_DETAIL | **#VALUE!** for a bad threshold or custom word list; an error in a text cell is passed through |
+| NTU_NB_TRAIN, NTU_NB_SAVE, NTU_NB_LOAD | Text starting with **Error:** explaining the problem |
+| NTU_NB_PREDICT, PROBA, TOPWORDS, INFO | **#N/A** for a missing or invalid model; **#VALUE!** or **#NUM!** for other inputs |
 
 ## Curve handles
 
@@ -51,5 +54,18 @@ Different groups of functions signal bad inputs in different ways:
 Other curve functions take the cell holding the handle as their `curve` argument.
 Handles last only while Excel is open: after reopening a workbook, press **Ctrl+Alt+F9**
 to rebuild every curve.
+
+## Model handles
+
+[NTU_NB_TRAIN](functions/ntu-nb-train.md) and [NTU_NB_LOAD](functions/ntu-nb-load.md) return a handle such as
+`headlines::1`: the model name, then a version that goes up each time the model changes. Other NTU_NB
+functions take the cell holding the handle as their `model` argument. Trained models last only while Excel
+is open; save them with [NTU_NB_SAVE](functions/ntu-nb-save.md) and load them with NTU_NB_LOAD, which
+reloads by itself when the workbook is reopened.
+
+## Text and ranges
+
+Sentiment functions accept a single cell or a range of text. A range returns results of the same shape,
+which spill in Excel 365. Text is matched case-insensitively; Naive Bayes labels are matched exactly.
 
 [All functions](index.md)

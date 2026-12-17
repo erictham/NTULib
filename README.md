@@ -1,14 +1,11 @@
 # NTUFinLab Excel Add-in
 
-NTUFinLab (formerly NTULib) is an Excel add-in (XLL) written in C and C++ with the Microsoft Excel
-XLL SDK. It adds worksheet functions for option pricing, option Greeks, yield curves and equity
-valuation, for teaching derivatives and financial modelling at Nanyang Business School, NTU.
+NTUFinLab is an Excel add-in (XLL) written in C and C++ with the Microsoft Excel
+XLL SDK. It adds worksheet functions for option pricing, option Greeks, yield curves, equity
+valuation and text sentiment, for teaching derivatives and financial modelling at Nanyang Business School, NTU.
 
-**Function documentation:** https://YOUR-GITHUB-NAME.github.io/YOUR-REPO/
+**Function documentation:** https://erictham.github.io/NTULib/
 (source in [`docs/`](docs/))
-
-> The rename from NTULib to NTUFinLab is in progress: the source files and the built add-in are
-> still called `NTULIB.*`.
 
 ## Functions
 
@@ -18,6 +15,7 @@ valuation, for teaching derivatives and financial modelling at Nanyang Business 
 | Option Greeks | `BSDelta`, `BSGamma`, `BSVega`, `BSTheta`, `BSRho` |
 | Yield curves | `NTU.Curve`, `NTU.CurveDF`, `NTU.CurveZero`, `NTU.CurveFwd`, `NTU.PV`, `NTU.BSCurve` |
 | Equity valuation | `GordonGrowth`, `GordonTwoStage`, `GordonTwoStageDetail` |
+| Text sentiment | `NTU_SENTIMENT`, `NTU_SENTIMENT_LABEL`, `NTU_SENTIMENT_DETAIL` (word list); `NTU_NB_TRAIN`, `NTU_NB_PREDICT`, `NTU_NB_PROBA`, `NTU_NB_TOPWORDS`, `NTU_NB_INFO`, `NTU_NB_SAVE`, `NTU_NB_LOAD` (Naive Bayes) |
 
 Example:
 
@@ -25,6 +23,7 @@ Example:
 =BlackScholes(42, 40, 0.5, 10%, 20%, 1)        -> 4.7594
 =BinomialCRR(50, 50, 5/12, 10%, 40%, 5, 0, 1)  -> 4.4885   (American put)
 =GordonTwoStage(2, 10%, 4%, 12%, 5)            -> 33.2369
+=NTU_SENTIMENT("Results were very strong.")    -> 0.5563
 ```
 
 See the [documentation](docs/index.md) for every function's arguments, method, worked examples
@@ -56,6 +55,9 @@ NTULIB/
 ├── YieldCurve.cpp / .H      yield curve object and the NTU.Curve* functions
 ├── ObjectStore.H            handle-based object store (YC:00000001 handles)
 ├── gordonModel.cpp          Gordon growth / dividend discount models
+├── sentiment_core.cpp / .hpp   text sentiment: word-list scorer, Naive Bayes, model files (pure C++17)
+├── xll_sentiment.cpp        NTU_SENTIMENT* and NTU_NB_* worksheet functions and their registration
+├── ntu_sentiment_xll.h      C declarations of ntu_sentiment_register / ntu_sentiment_shutdown
 ├── MAKEFILE                 nmake build
 └── NTULIB.vcxproj           Visual Studio project
 ```
@@ -122,7 +124,10 @@ The build treats warnings as errors (`/WX`), so a new warning stops the build.
 4. **Document it** by adding `docs/functions/myfunc.md` and a row in `docs/index.md`.
 
 Do not register functions as thread-safe (`$` in the type string): the object store and return
-buffers are shared.
+buffers are shared. The sentiment functions are the exception: they keep their own mutex-protected
+model registry and thread-local return buffers, so they are registered with `$`. They are registered
+from their own table in `xll_sentiment.cpp` by `ntu_sentiment_register`, called from `xlAutoOpen`,
+and are compiled as C++17 (`/std:c++17`).
 
 ## Documentation site
 

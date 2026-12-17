@@ -27,6 +27,12 @@
     <ClCompile Include="gordonModel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Sentiment_core.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Xll_sentiment.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="NTULIB.DEF">
@@ -50,6 +56,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ObjectStore.H">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Sentiment_core.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="h\ntu_sentiment_xll.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

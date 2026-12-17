@@ -49,6 +49,11 @@
 /* Defined in YieldCurve.cpp: clears all stored curve objects */
 void NTU_ClearObjects(void);
 
+/* Defined in xll_sentiment.cpp: sentiment worksheet functions
+   (NTU_SENTIMENT..., NTU_NB_TRAIN / PREDICT / PROBA / TOPWORDS / INFO / SAVE / LOAD) */
+int  __stdcall ntu_sentiment_register(LPXLOPER12 xDLL);   /* returns # functions registered */
+void __stdcall ntu_sentiment_shutdown(void);              /* frees trained models */
+
 //
 // Global Variables
 //
@@ -86,57 +91,57 @@ HANDLE g_hInst = NULL;
 
 static LPWSTR g_rgWorksheetFuncs[][g_rgWorksheetFuncsMaxCols] =
 {
-	{ L"BlackScholes", L"BBBBBBB", L"BlackScholes", L"Spot,Strike,Years,Rate,Vol,IsCall", L"1", L"NTULib Add-In", L"", L"",
-	  L"European option price (Black-Scholes, no dividends).",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put" },
-	{ L"BSDelta",      L"BBBBBBB", L"BSDelta",      L"Spot,Strike,Years,Rate,Vol,IsCall", L"1", L"NTULib Add-In", L"", L"",
+	{ L"BlackScholes", L"BBBBBBBB", L"BlackScholes", L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/blackscholes.html!0",
+	  L"European option price (Black-Scholes-Merton, with optional continuous dividend yield).",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSDelta",      L"BBBBBBBB", L"BSDelta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsdelta.html!0",
 	  L"Black-Scholes delta.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put" },
-	{ L"BSGamma",      L"BBBBBB",  L"BSGamma",      L"Spot,Strike,Years,Rate,Vol",        L"1", L"NTULib Add-In", L"", L"",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSGamma",      L"BBBBBBB", L"BSGamma",      L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsgamma.html!0",
 	  L"Black-Scholes gamma.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility" },
-	{ L"BSVega",       L"BBBBBB",  L"BSVega",       L"Spot,Strike,Years,Rate,Vol",        L"1", L"NTULib Add-In", L"", L"",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSVega",       L"BBBBBBB", L"BSVega",       L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsvega.html!0",
 	  L"Black-Scholes vega per unit change in vol.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility" },
-	{ L"BSTheta",      L"BBBBBBB", L"BSTheta",      L"Spot,Strike,Years,Rate,Vol,IsCall", L"1", L"NTULib Add-In", L"", L"",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSTheta",      L"BBBBBBBB", L"BSTheta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bstheta.html!0",
 	  L"Black-Scholes theta per year.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put" },
-	{ L"BSRho",        L"BBBBBBB", L"BSRho",        L"Spot,Strike,Years,Rate,Vol,IsCall", L"1", L"NTULib Add-In", L"", L"",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSRho",        L"BBBBBBBB", L"BSRho",        L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsrho.html!0",
 	  L"Black-Scholes rho per unit change in rate.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put" },
-	{ L"BSImpliedVol", L"BBBBBBB", L"BSImpliedVol", L"Price,Spot,Strike,Years,Rate,IsCall", L"1", L"NTULib Add-In", L"", L"",
+	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BSImpliedVol", L"BBBBBBBB", L"BSImpliedVol", L"Price,Spot,Strike,Years,Rate,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsimpliedvol.html!0",
 	  L"Implied volatility from a Black-Scholes option price.",
-	  L"Observed option price", L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"1 for call, 0 for put" },
-	{ L"BinomialCRR",  L"BBBBBBBBB", L"BinomialCRR", L"Spot,Strike,Years,Rate,Vol,Steps,IsCall,IsAmerican", L"1", L"NTULib Add-In", L"", L"",
+	  L"Observed option price", L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"BinomialCRR",  L"BBBBBBBBBB", L"BinomialCRR", L"Spot,Strike,Years,Rate,Vol,Steps,IsCall,IsAmerican,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/binomialcrr.html!0",
 	  L"CRR binomial price of a European or American option.",
 	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility",
-	  L"Number of tree steps", L"1 for call, 0 for put", L"1 for American, 0 for European" },
-	{ L"Curve",     L"QBQQQ",   L"NTU.Curve",     L"today,ccy,times,dfs",            L"1", L"NTULib Add-In", L"", L"",
+	  L"Number of tree steps", L"1 for call, 0 for put", L"1 for American, 0 for European", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+	{ L"Curve",     L"QBQQQ",   L"NTU.Curve",     L"today,ccy,times,dfs",            L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curve.html!0",
 	  L"Builds a yield curve object from times and discount factors; returns a handle.",
 	  L"Valuation date", L"Currency code, e.g. \"SGD\"", L"Pillar times (year fractions) or dates", L"Discount factors" },
-	{ L"CurveDF",   L"QQQ",     L"NTU.CurveDF",   L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"",
+	{ L"CurveDF",   L"QQQ",     L"NTU.CurveDF",   L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvedf.html!0",
 	  L"Discount factor(s) from a curve handle.",
 	  L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
-	{ L"CurveZero", L"QQQ",     L"NTU.CurveZero", L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"",
+	{ L"CurveZero", L"QQQ",     L"NTU.CurveZero", L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvezero.html!0",
 	  L"Continuously compounded zero rate(s) from a curve handle.",
 	  L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
-	{ L"CurveFwd",  L"QQBB",    L"NTU.CurveFwd",  L"curve,t1,t2",                    L"1", L"NTULib Add-In", L"", L"",
+	{ L"CurveFwd",  L"QQBB",    L"NTU.CurveFwd",  L"curve,t1,t2",                    L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvefwd.html!0",
 	  L"Continuously compounded forward rate between t1 and t2.",
 	  L"Curve handle from NTU.Curve", L"Start (year fraction or date)", L"End (year fraction or date)" },
-	{ L"CurvePV",        L"QQQQ",    L"NTU.PV",        L"curve,cf_times,cf_amounts",      L"1", L"NTULib Add-In", L"", L"",
+	{ L"CurvePV",        L"QQQQ",    L"NTU.PV",        L"curve,cf_times,cf_amounts",      L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-pv.html!0",
 	  L"Present value of cash flows discounted off a curve.",
 	  L"Curve handle from NTU.Curve", L"Cash flow times or dates", L"Cash flow amounts" },
-	{ L"BSCurve",   L"QBBBBJQ", L"NTU.BSCurve",   L"S,K,T,sigma,isCall,curve",       L"1", L"NTULib Add-In", L"", L"",
+	{ L"BSCurve",   L"QBBBBJQ", L"NTU.BSCurve",   L"S,K,T,sigma,isCall,curve",       L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-bscurve.html!0",
 	  L"Black-Scholes price discounting off a yield curve.",
 	  L"Spot price", L"Strike price", L"Expiry (year fraction or date)", L"Volatility", L"1 for call, 0 for put", L"Curve handle from NTU.Curve" },
-	{ L"GordonGrowth", L"BBBB", L"GordonGrowth", L"D0,Growth,Rate", L"1", L"NTUFinLab Add-In", L"", L"",
+	{ L"GordonGrowth", L"BBBB", L"GordonGrowth", L"D0,Growth,Rate", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordongrowth.html!0",
 	  L"Single-stage Gordon growth value per share.",
 	  L"Dividend just paid", L"Perpetual growth rate", L"Required return (must exceed growth)" },
-	{ L"GordonTwoStage", L"BBBBBB", L"GordonTwoStage", L"D0,Growth1,Growth2,Rate,Years1", L"1", L"NTUFinLab Add-In", L"", L"",
+	{ L"GordonTwoStage", L"BBBBBB", L"GordonTwoStage", L"D0,Growth1,Growth2,Rate,Years1", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostage.html!0",
 	  L"Two-stage dividend discount model value per share.",
 	  L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
 	  L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years" },
-	{ L"GordonTwoStageDetail", L"BBBBBBB", L"GordonTwoStageDetail", L"D0,Growth1,Growth2,Rate,Years1,Part", L"1", L"NTUFinLab Add-In", L"", L"",
+	{ L"GordonTwoStageDetail", L"BBBBBBB", L"GordonTwoStageDetail", L"D0,Growth1,Growth2,Rate,Years1,Part", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostagedetail.html!0",
 	  L"Pieces of the two-stage value: 1 PV stage 1, 2 PV terminal, 3 terminal value, 4 total, 5 terminal share.",
 	  L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
 	  L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years", L"1 to 5" },
@@ -331,6 +336,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
 	for (i = 0; i < g_rgWorksheetFuncsRows; i++)
 		RegisterWorksheetFunc(&xDLL, i, NULL);
 
+	// Register the sentiment functions (must come before xlFree below) //
+	ntu_sentiment_register(&xDLL);
+
 	// Remove the menu and toolbar that earlier builds added
 	RemoveLegacyMenuAndToolbar();
 
@@ -404,6 +412,7 @@ __declspec(dllexport) int WINAPI xlAutoClose(void)
 	RemoveLegacyMenuAndToolbar();
 
 	NTU_ClearObjects();   /* free all curve objects */
+	ntu_sentiment_shutdown();   /* free trained sentiment models */
 	return 1;
 }
 

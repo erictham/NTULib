@@ -28,3 +28,13 @@ EXPORTS
 	GordonGrowth
 	GordonTwoStage
 	GordonTwoStageDetail
+	NtuSentiment
+	NtuSentimentLabel
+	NtuSentimentDetail
+	NtuNbTrain
+	NtuNbPredict
+	NtuNbProba
+	NtuNbTopWords
+	NtuNbInfo
+	NtuNbSave
+	NtuNbLoad

@@ -18,6 +18,8 @@ DLLDEF_FLAGS =
 TARGETINCDIR = $(SDKDIR)\include
 TARGETSRCDIR = $(SDKDIR)\src
 
+NTULIB_HDIR = $(MAKEDIR)\h
+NTULIB_LIBDIR = $(MAKEDIR)\lib
 PROJ = NTULIB
 
 COPY=copy /Y
@@ -34,18 +36,20 @@ all : TARGET_DELIVER
 
 NTULIB_BINARY   = $(PROJ).xll
 NTULIB_PDB	 = $(NTULIBBUILDDIR)\$(PROJ).pdb     
-NTULIB_INCLUDE  = /I"$(NTULIBDIR)" /I"$(TARGETINCDIR)" /I"$(TARGETSRCDIR)" /I"$(SDKDIR)\samples\frmwrk"
+NTULIB_INCLUDE  = /I"$(NTULIB_HDIR)" /I"$(NTULIBDIR)" /I"$(TARGETINCDIR)" /I"$(TARGETSRCDIR)" /I"$(SDKDIR)\samples\frmwrk"
 
 !if "$(TYPE)" == "DEBUG"
-NTULIB_LIBS = msvcrtd.lib  kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib $(MAKEDIR)\Frmwrk32.lib $(MAKEDIR)\xlcall32.lib
+NTULIB_LIBS = msvcrtd.lib  kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib "$(NTULIB_LIBDIR)\Frmwrk32.lib" "$(NTULIB_LIBDIR)\xlcall32.lib"
 !else
-NTULIB_LIBS = msvcrt.lib  kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib $(MAKEDIR)\Frmwrk32.lib $(MAKEDIR)\xlcall32.lib
+# Release: static runtime (/MT) built into the XLL, so users need no Visual C++ Redistributable.
+# Frmwrk32MT.lib is the SDK framework library rebuilt with /MT.
+NTULIB_LIBS = libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib "$(NTULIB_LIBDIR)\Frmwrk32MT.lib" "$(NTULIB_LIBDIR)\xlcall32.lib"
 !endif
 
 !if "$(TYPE)" == "DEBUG"
 NTULIB_LIB_OPTS = /OUT:$(NTULIB_BINARY)  /subsystem:windows $(DLLDEF_FLAGS) /DEBUG /INCREMENTAL:NO
 !else
-NTULIB_LIB_OPTS = /OUT:$(NTULIB_BINARY)  /subsystem:windows $(DLLDEF_FLAGS) /RELEASE /NODEFAULTLIB:msvcrtd.lib /OPT:NOICF
+NTULIB_LIB_OPTS = /OUT:$(NTULIB_BINARY)  /subsystem:windows $(DLLDEF_FLAGS) /RELEASE /NODEFAULTLIB:msvcrt.lib /NODEFAULTLIB:msvcrtd.lib /OPT:NOICF
 !endif
 
 !if "$(TYPE)" == "DEBUG"
@@ -54,14 +58,14 @@ NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS
 NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS" /D "NDEBUG"
 !endif
 
-NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "YieldCurve.obj" "gordonModel.obj" "NTULIB.res"
+NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "YieldCurve.obj" "gordonModel.obj" "sentiment_core.obj" "xll_sentiment.obj" "NTULIB.res"
 
 .SUFFIXES:	.cpp .c .obj
 
 !if "$(TYPE)" == "DEBUG"
 CPPFLAGS        =/Od /W3 /WX /EHsc /Zi /MDd /Fd"$(NTULIB_PDB)" /Fo"$(NTULIBBUILDDIR)\\"
 !else
-CPPFLAGS        =/W3 /WX /EHsc /MD /Fo"$(NTULIBBUILDDIR)\\"
+CPPFLAGS        =/W3 /WX /EHsc /MT /Fo"$(NTULIBBUILDDIR)\\"
 !endif
 
 minclean:
@@ -87,11 +91,10 @@ TARGET_DELIVER: "$(NTULIBBUILDDIR)" $(NTULIB_OBJ)
 	mt.exe /nologo /outputresource:"$(NTULIB_BINARY);#2" /manifest "$(NTULIB_BINARY).manifest"
 	
 .cpp.obj:
-	$(CPP) /nologo $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<
+	$(CPP) /nologo /std:c++17 $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<
 
 .c.obj:
 	$(CPP) /nologo $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<	
 	
 NTULIB.res: $(NTULIBDIR)\NTULIB.rc
 	$(RC) $(RCOPTS) /d "NDEBUG" /Fo"$(NTULIBBUILDDIR)\NTULIB.res" $(NTULIB_INCLUDE) NTULIB.rc
-	
