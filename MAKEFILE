@@ -58,14 +58,29 @@ NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS
 NTULIB_DEFINES  = /D"WIN32" /D"_WINDOWS" /D"_MBCS" /D"_USRDLL" /D"NTULIB_EXPORTS" /D "NDEBUG"
 !endif
 
-NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "YieldCurve.obj" "gordonModel.obj" "sentiment_core.obj" "xll_sentiment.obj" "NTULIB.res"
+NTULIB_OBJ =	"NTULIB.obj" "vanillaPrice.obj" "YieldCurve.obj" "gordonModel.obj" "sentiment_core.obj" "xll_sentiment.obj" "xll_ml.obj" "NTULIB.res"
+
+# ml_core.cpp is the only file that includes mlpack, so it has its own flags and rule:
+#   /external:...  warnings inside the bundled library headers are ignored
+#   no /WX         a new warning in a library header cannot stop the build
+#   /O2            also in Debug, because unoptimised mlpack is very slow
+#   /bigobj        mlpack's templates exceed the default object file limit
+# It is compiled only when ml_core.cpp or ml_core.hpp changes.
+NTULIB_ML_OBJ = $(NTULIBBUILDDIR)\ml_core.obj
+NTULIB_ML_DIR = $(MAKEDIR)\third_party
+NTULIB_ML_INCLUDE = /external:anglebrackets /external:W0 /external:I"$(NTULIB_ML_DIR)\mlpack" /external:I"$(NTULIB_ML_DIR)\armadillo" /external:I"$(NTULIB_ML_DIR)\ensmallen" /external:I"$(NTULIB_ML_DIR)\cereal"
+!if "$(TYPE)" == "DEBUG"
+NTULIB_ML_FLAGS = /std:c++17 /Zc:__cplusplus /O2 /bigobj /utf-8 /W3 /wd4244 /EHsc /Zi /MDd /DNOMINMAX /Fd"$(NTULIBBUILDDIR)\ml_core.pdb"
+!else
+NTULIB_ML_FLAGS = /std:c++17 /Zc:__cplusplus /O2 /bigobj /utf-8 /W3 /wd4244 /EHsc /MT /DNOMINMAX
+!endif
 
 .SUFFIXES:	.cpp .c .obj
 
 !if "$(TYPE)" == "DEBUG"
 CPPFLAGS        =/Od /W3 /WX /EHsc /Zi /MDd /Fd"$(NTULIB_PDB)" /Fo"$(NTULIBBUILDDIR)\\"
 !else
-CPPFLAGS        =/W3 /WX /EHsc /MT /Fo"$(NTULIBBUILDDIR)\\"
+CPPFLAGS        =/O2 /W3 /WX /EHsc /MT /Fo"$(NTULIBBUILDDIR)\\"
 !endif
 
 minclean:
@@ -85,11 +100,14 @@ clean:
 "$(NTULIBBUILDDIR)":
 	if not exist "$(NTULIBBUILDDIR)" mkdir "$(NTULIBBUILDDIR)"
 
-TARGET_DELIVER: "$(NTULIBBUILDDIR)" $(NTULIB_OBJ)
+TARGET_DELIVER: "$(NTULIBBUILDDIR)" $(NTULIB_OBJ) "$(NTULIB_ML_OBJ)"
 	cd $(NTULIBBUILDDIR)
-	link.exe /DLL /manifest /nologo $(NTULIB_OBJ) $(NTULIB_LIB_OPTS) $(NTULIB_LIBS)
+	link.exe /DLL /manifest /nologo $(NTULIB_OBJ) "ml_core.obj" $(NTULIB_LIB_OPTS) $(NTULIB_LIBS)
 	mt.exe /nologo /outputresource:"$(NTULIB_BINARY);#2" /manifest "$(NTULIB_BINARY).manifest"
 	
+"$(NTULIB_ML_OBJ)": ml_core.cpp h\ml_core.hpp
+	$(CPP) /nologo $(NTULIB_ML_FLAGS) /I"$(NTULIB_HDIR)" $(NTULIB_ML_INCLUDE) $(NTULIB_DEFINES) /Fo"$(NTULIB_ML_OBJ)" /c ml_core.cpp
+
 .cpp.obj:
 	$(CPP) /nologo /std:c++17 $(CPPFLAGS) $(NTULIB_INCLUDE) $(NTULIB_DEFINES) /c $<
 

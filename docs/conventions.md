@@ -47,6 +47,8 @@ Different groups of functions signal bad inputs in different ways:
 | NTU_SENTIMENT, NTU_SENTIMENT_LABEL, NTU_SENTIMENT_DETAIL | **#VALUE!** for a bad threshold or custom word list; an error in a text cell is passed through |
 | NTU_NB_TRAIN, NTU_NB_SAVE, NTU_NB_LOAD | Text starting with **Error:** explaining the problem |
 | NTU_NB_PREDICT, PROBA, TOPWORDS, INFO | **#N/A** for a missing or invalid model; **#VALUE!** or **#NUM!** for other inputs |
+| NTU_ADABOOST_TRAIN, NTU_DTREE_TRAIN, NTU_LOGIT_TRAIN, NTU_KMEANS, NTU_KMEANS_CENTERS, NTU_DBSCAN | Text starting with **Error:** explaining the problem |
+| NTU_ML_PREDICT, NTU_ML_PROBA, NTU_ML_INFO, NTU_LOGIT_COEF, NTU_DTREE_RULES | **#N/A** for a missing or invalid model; **#VALUE!** or **Error:** text for other inputs |
 
 ## Curve handles
 
@@ -62,6 +64,9 @@ to rebuild every curve.
 functions take the cell holding the handle as their `model` argument. Trained models last only while Excel
 is open; save them with [NTU_NB_SAVE](functions/ntu-nb-save.md) and load them with NTU_NB_LOAD, which
 reloads by itself when the workbook is reopened.
+
+The machine learning _TRAIN functions return the same kind of handle. Those models cannot be saved to a
+file: after reopening a workbook, press **Ctrl+Alt+F9** to retrain them.
 
 ## Text and ranges
 

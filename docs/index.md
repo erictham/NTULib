@@ -5,9 +5,9 @@ title: NTUFinLab
 # NTUFinLab Excel functions
 
 NTUFinLab is an Excel add-in from Nanyang Business School with worksheet functions for
-option pricing, option Greeks, yield curves, equity valuation and text sentiment. Type the function name
+option pricing, option Greeks, yield curves, equity valuation, text sentiment and machine learning. Type the function name
 in a cell like any built-in Excel function, or find them under **NTUFinLab Add-In** (sentiment functions:
-**NTUFinLab Text**) in **Formulas → Insert Function**.
+**NTUFinLab Text**; machine learning functions: **NTUFinLab ML**) in **Formulas → Insert Function**.
 
 Before you start, read the [conventions](conventions.md) for how rates, times and dates are entered.
 
@@ -81,3 +81,21 @@ Start with the [Text sentiment guide](sentiment.md), which explains the two appr
 | [NTU_NB_LOAD](functions/ntu-nb-load.md) | Loads a saved model and returns a handle. |
 
 The scorer's vocabulary is listed on the [built-in word list](sentiment-lexicon.md) page.
+
+### Machine learning
+
+Data goes in with one observation per row and one feature per column.
+
+| Function | What it does |
+|---|---|
+| [NTU_ADABOOST_TRAIN](functions/ntu-adaboost-train.md) | Trains an AdaBoost classifier, which combines many one-split decision trees (stumps), and returns a handle. |
+| [NTU_DTREE_TRAIN](functions/ntu-dtree-train.md) | Trains a decision tree classifier and returns a handle. |
+| [NTU_LOGIT_TRAIN](functions/ntu-logit-train.md) | Trains a two-class logistic regression and returns a handle. |
+| [NTU_ML_PREDICT](functions/ntu-ml-predict.md) | Predicted label for each row, from a trained model. |
+| [NTU_ML_PROBA](functions/ntu-ml-proba.md) | Probability of one label, or of every label, for each row. |
+| [NTU_ML_INFO](functions/ntu-ml-info.md) | Summary of a trained model. |
+| [NTU_LOGIT_COEF](functions/ntu-logit-coef.md) | Coefficients and odds ratios of a logistic regression. |
+| [NTU_DTREE_RULES](functions/ntu-dtree-rules.md) | The splits of a decision tree, as indented text. |
+| [NTU_KMEANS](functions/ntu-kmeans.md) | k-means clustering: the cluster of each row. |
+| [NTU_KMEANS_CENTERS](functions/ntu-kmeans-centers.md) | k-means clustering: the size and centre of each cluster. |
+| [NTU_DBSCAN](functions/ntu-dbscan.md) | DBSCAN clustering: groups rows that are densely packed and marks isolated rows as noise. |

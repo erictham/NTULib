@@ -1,0 +1,4 @@
+Armadillo 15.8.1 (upstream headers as distributed in RcppArmadillo).
+Copyright 2008-2026 Conrad Sanderson and contributors; National ICT Australia (NICTA); Data61, CSIRO.
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Each header carries its own notice.

@@ -38,3 +38,14 @@ EXPORTS
 	NtuNbInfo
 	NtuNbSave
 	NtuNbLoad
+	NtuAdaBoostTrain
+	NtuDTreeTrain
+	NtuLogitTrain
+	NtuMlPredict
+	NtuMlProba
+	NtuMlInfo
+	NtuLogitCoef
+	NtuDTreeRules
+	NtuKMeans
+	NtuKMeansCenters
+	NtuDbscan

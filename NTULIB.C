@@ -54,6 +54,11 @@ void NTU_ClearObjects(void);
 int  __stdcall ntu_sentiment_register(LPXLOPER12 xDLL);   /* returns # functions registered */
 void __stdcall ntu_sentiment_shutdown(void);              /* frees trained models */
 
+/* Defined in xll_ml.cpp: machine learning worksheet functions
+   (NTU_ADABOOST_TRAIN, NTU_DTREE_TRAIN, NTU_LOGIT_TRAIN, NTU_ML_..., NTU_KMEANS, NTU_DBSCAN) */
+int  __stdcall ntu_ml_register(LPXLOPER12 xDLL);          /* returns # functions registered */
+void __stdcall ntu_ml_shutdown(void);                     /* frees trained models */
+
 //
 // Global Variables
 //
@@ -91,60 +96,60 @@ HANDLE g_hInst = NULL;
 
 static LPWSTR g_rgWorksheetFuncs[][g_rgWorksheetFuncsMaxCols] =
 {
-	{ L"BlackScholes", L"BBBBBBBB", L"BlackScholes", L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/blackscholes.html!0",
-	  L"European option price (Black-Scholes-Merton, with optional continuous dividend yield).",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSDelta",      L"BBBBBBBB", L"BSDelta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsdelta.html!0",
-	  L"Black-Scholes delta.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSGamma",      L"BBBBBBB", L"BSGamma",      L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsgamma.html!0",
-	  L"Black-Scholes gamma.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSVega",       L"BBBBBBB", L"BSVega",       L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsvega.html!0",
-	  L"Black-Scholes vega per unit change in vol.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSTheta",      L"BBBBBBBB", L"BSTheta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bstheta.html!0",
-	  L"Black-Scholes theta per year.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSRho",        L"BBBBBBBB", L"BSRho",        L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsrho.html!0",
-	  L"Black-Scholes rho per unit change in rate.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BSImpliedVol", L"BBBBBBBB", L"BSImpliedVol", L"Price,Spot,Strike,Years,Rate,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsimpliedvol.html!0",
-	  L"Implied volatility from a Black-Scholes option price.",
-	  L"Observed option price", L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"BinomialCRR",  L"BBBBBBBBBB", L"BinomialCRR", L"Spot,Strike,Years,Rate,Vol,Steps,IsCall,IsAmerican,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/binomialcrr.html!0",
-	  L"CRR binomial price of a European or American option.",
-	  L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility",
-	  L"Number of tree steps", L"1 for call, 0 for put", L"1 for American, 0 for European", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
-	{ L"Curve",     L"QBQQQ",   L"NTU.Curve",     L"today,ccy,times,dfs",            L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curve.html!0",
-	  L"Builds a yield curve object from times and discount factors; returns a handle.",
-	  L"Valuation date", L"Currency code, e.g. \"SGD\"", L"Pillar times (year fractions) or dates", L"Discount factors" },
-	{ L"CurveDF",   L"QQQ",     L"NTU.CurveDF",   L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvedf.html!0",
-	  L"Discount factor(s) from a curve handle.",
-	  L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
-	{ L"CurveZero", L"QQQ",     L"NTU.CurveZero", L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvezero.html!0",
-	  L"Continuously compounded zero rate(s) from a curve handle.",
-	  L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
-	{ L"CurveFwd",  L"QQBB",    L"NTU.CurveFwd",  L"curve,t1,t2",                    L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvefwd.html!0",
-	  L"Continuously compounded forward rate between t1 and t2.",
-	  L"Curve handle from NTU.Curve", L"Start (year fraction or date)", L"End (year fraction or date)" },
-	{ L"CurvePV",        L"QQQQ",    L"NTU.PV",        L"curve,cf_times,cf_amounts",      L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-pv.html!0",
-	  L"Present value of cash flows discounted off a curve.",
-	  L"Curve handle from NTU.Curve", L"Cash flow times or dates", L"Cash flow amounts" },
-	{ L"BSCurve",   L"QBBBBJQ", L"NTU.BSCurve",   L"S,K,T,sigma,isCall,curve",       L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-bscurve.html!0",
-	  L"Black-Scholes price discounting off a yield curve.",
-	  L"Spot price", L"Strike price", L"Expiry (year fraction or date)", L"Volatility", L"1 for call, 0 for put", L"Curve handle from NTU.Curve" },
-	{ L"GordonGrowth", L"BBBB", L"GordonGrowth", L"D0,Growth,Rate", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordongrowth.html!0",
-	  L"Single-stage Gordon growth value per share.",
-	  L"Dividend just paid", L"Perpetual growth rate", L"Required return (must exceed growth)" },
-	{ L"GordonTwoStage", L"BBBBBB", L"GordonTwoStage", L"D0,Growth1,Growth2,Rate,Years1", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostage.html!0",
-	  L"Two-stage dividend discount model value per share.",
-	  L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
-	  L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years" },
-	{ L"GordonTwoStageDetail", L"BBBBBBB", L"GordonTwoStageDetail", L"D0,Growth1,Growth2,Rate,Years1,Part", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostagedetail.html!0",
-	  L"Pieces of the two-stage value: 1 PV stage 1, 2 PV terminal, 3 terminal value, 4 total, 5 terminal share.",
-	  L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
-	  L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years", L"1 to 5" },
+    { L"BlackScholes", L"BBBBBBBB", L"BlackScholes", L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/blackscholes.html!0",
+      L"European option price (Black-Scholes-Merton, with optional continuous dividend yield).",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSDelta",      L"BBBBBBBB", L"BSDelta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsdelta.html!0",
+      L"Black-Scholes delta.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSGamma",      L"BBBBBBB", L"BSGamma",      L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsgamma.html!0",
+      L"Black-Scholes gamma.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSVega",       L"BBBBBBB", L"BSVega",       L"Spot,Strike,Years,Rate,Vol,DivYield",        L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsvega.html!0",
+      L"Black-Scholes vega per unit change in vol.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSTheta",      L"BBBBBBBB", L"BSTheta",      L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bstheta.html!0",
+      L"Black-Scholes theta per year.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSRho",        L"BBBBBBBB", L"BSRho",        L"Spot,Strike,Years,Rate,Vol,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsrho.html!0",
+      L"Black-Scholes rho per unit change in rate.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BSImpliedVol", L"BBBBBBBB", L"BSImpliedVol", L"Price,Spot,Strike,Years,Rate,IsCall,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/bsimpliedvol.html!0",
+      L"Implied volatility from a Black-Scholes option price.",
+      L"Observed option price", L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"1 for call, 0 for put", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"BinomialCRR",  L"BBBBBBBBBB", L"BinomialCRR", L"Spot,Strike,Years,Rate,Vol,Steps,IsCall,IsAmerican,DivYield", L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/binomialcrr.html!0",
+      L"CRR binomial price of a European or American option.",
+      L"Spot price", L"Strike price", L"Time to expiry in years", L"Continuous risk-free rate", L"Volatility",
+      L"Number of tree steps", L"1 for call, 0 for put", L"1 for American, 0 for European", L"Continuous dividend yield, e.g. 0.02 for 2% (optional, default 0)" },
+    { L"Curve",     L"QBQQQ",   L"NTU.Curve",     L"today,ccy,times,dfs",            L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curve.html!0",
+      L"Builds a yield curve object from times and discount factors; returns a handle.",
+      L"Valuation date", L"Currency code, e.g. \"SGD\"", L"Pillar times (year fractions) or dates", L"Discount factors" },
+    { L"CurveDF",   L"QQQ",     L"NTU.CurveDF",   L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvedf.html!0",
+      L"Discount factor(s) from a curve handle.",
+      L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
+    { L"CurveZero", L"QQQ",     L"NTU.CurveZero", L"curve,t_or_dates",               L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvezero.html!0",
+      L"Continuously compounded zero rate(s) from a curve handle.",
+      L"Curve handle from NTU.Curve", L"Year fraction(s) or date(s)" },
+    { L"CurveFwd",  L"QQBB",    L"NTU.CurveFwd",  L"curve,t1,t2",                    L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-curvefwd.html!0",
+      L"Continuously compounded forward rate between t1 and t2.",
+      L"Curve handle from NTU.Curve", L"Start (year fraction or date)", L"End (year fraction or date)" },
+    { L"CurvePV",        L"QQQQ",    L"NTU.PV",        L"curve,cf_times,cf_amounts",      L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-pv.html!0",
+      L"Present value of cash flows discounted off a curve.",
+      L"Curve handle from NTU.Curve", L"Cash flow times or dates", L"Cash flow amounts" },
+    { L"BSCurve",   L"QBBBBJQ", L"NTU.BSCurve",   L"S,K,T,sigma,isCall,curve",       L"1", L"NTULib Add-In", L"", L"https://erictham.github.io/NTULib/functions/ntu-bscurve.html!0",
+      L"Black-Scholes price discounting off a yield curve.",
+      L"Spot price", L"Strike price", L"Expiry (year fraction or date)", L"Volatility", L"1 for call, 0 for put", L"Curve handle from NTU.Curve" },
+    { L"GordonGrowth", L"BBBB", L"GordonGrowth", L"D0,Growth,Rate", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordongrowth.html!0",
+      L"Single-stage Gordon growth value per share.",
+      L"Dividend just paid", L"Perpetual growth rate", L"Required return (must exceed growth)" },
+    { L"GordonTwoStage", L"BBBBBB", L"GordonTwoStage", L"D0,Growth1,Growth2,Rate,Years1", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostage.html!0",
+      L"Two-stage dividend discount model value per share.",
+      L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
+      L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years" },
+    { L"GordonTwoStageDetail", L"BBBBBBB", L"GordonTwoStageDetail", L"D0,Growth1,Growth2,Rate,Years1,Part", L"1", L"NTUFinLab Add-In", L"", L"https://erictham.github.io/NTULib/functions/gordontwostagedetail.html!0",
+      L"Pieces of the two-stage value: 1 PV stage 1, 2 PV terminal, 3 terminal value, 4 total, 5 terminal share.",
+      L"Dividend just paid", L"Stage 1 growth rate", L"Stage 2 (perpetual) growth rate",
+      L"Required return (must exceed stage 2 growth)", L"Length of stage 1 in years", L"1 to 5" },
 };
 
 #define g_rgWorksheetFuncsRows ((int)(sizeof(g_rgWorksheetFuncs) / sizeof(g_rgWorksheetFuncs[0])))
@@ -177,21 +182,21 @@ static LPWSTR g_rgWorksheetFuncs[][g_rgWorksheetFuncsMaxCols] =
 
 static int RegisterWorksheetFunc(LPXLOPER12 pxDLL, int iRow, LPXLOPER12 pxRegId)
 {
-	LPXLOPER12 rgpx[1 + g_rgWorksheetFuncsMaxCols];
-	int nCols = 0;
-	int j, rc;
+    LPXLOPER12 rgpx[1 + g_rgWorksheetFuncsMaxCols];
+    int nCols = 0;
+    int j, rc;
 
-	while (nCols < g_rgWorksheetFuncsMaxCols && g_rgWorksheetFuncs[iRow][nCols] != NULL)
-		nCols++;
+    while (nCols < g_rgWorksheetFuncsMaxCols && g_rgWorksheetFuncs[iRow][nCols] != NULL)
+        nCols++;
 
-	rgpx[0] = pxDLL;
-	for (j = 0; j < nCols; j++)
-		rgpx[1 + j] = TempStr12(g_rgWorksheetFuncs[iRow][j]);
+    rgpx[0] = pxDLL;
+    for (j = 0; j < nCols; j++)
+        rgpx[1 + j] = TempStr12(g_rgWorksheetFuncs[iRow][j]);
 
-	rc = Excel12v(xlfRegister, pxRegId, 1 + nCols, rgpx);
+    rc = Excel12v(xlfRegister, pxRegId, 1 + nCols, rgpx);
 
-	FreeAllTempMemory();
-	return rc;
+    FreeAllTempMemory();
+    return rc;
 }
 
 
@@ -208,21 +213,21 @@ static int RegisterWorksheetFunc(LPXLOPER12 pxDLL, int iRow, LPXLOPER12 pxRegId)
 
 static void RemoveLegacyMenuAndToolbar(void)
 {
-	XLOPER12 xRes;
+    XLOPER12 xRes;
 
-	Excel12f(xlfGetBar, &xRes, 3, TempInt12(10), TempStr12(L"NTULIB"), TempInt12(0));
-	if (xRes.xltype != xltypeErr)
-	{
-		Excel12f(xlfDeleteMenu, 0, 2, TempNum12(10), TempStr12(L"NTULIB"));
-		Excel12f(xlFree, 0, 1, (LPXLOPER12)&xRes);
-	}
+    Excel12f(xlfGetBar, &xRes, 3, TempInt12(10), TempStr12(L"NTULIB"), TempInt12(0));
+    if (xRes.xltype != xltypeErr)
+    {
+        Excel12f(xlfDeleteMenu, 0, 2, TempNum12(10), TempStr12(L"NTULIB"));
+        Excel12f(xlFree, 0, 1, (LPXLOPER12)&xRes);
+    }
 
-	Excel12f(xlfGetToolbar, &xRes, 2, TempInt12(7), TempStr12(L"Test"));
-	if (xRes.xltype != xltypeErr)
-	{
-		Excel12f(xlfDeleteToolbar, 0, 1, TempStr12(L"Test"));
-		Excel12f(xlFree, 0, 1, (LPXLOPER12)&xRes);
-	}
+    Excel12f(xlfGetToolbar, &xRes, 2, TempInt12(7), TempStr12(L"Test"));
+    if (xRes.xltype != xltypeErr)
+    {
+        Excel12f(xlfDeleteToolbar, 0, 1, TempStr12(L"Test"));
+        Excel12f(xlFree, 0, 1, (LPXLOPER12)&xRes);
+    }
 }
 
 
@@ -255,25 +260,25 @@ static void RemoveLegacyMenuAndToolbar(void)
 ///***************************************************************************
 
 BOOL APIENTRY DllMain(HANDLE hDLL,
-	DWORD dwReason,
-	LPVOID lpReserved)
+    DWORD dwReason,
+    LPVOID lpReserved)
 {
-	switch (dwReason)
-	{
-	case DLL_PROCESS_ATTACH:
+    switch (dwReason)
+    {
+    case DLL_PROCESS_ATTACH:
 
-		// The instance handle passed into DllMain is saved
-		// in the global variable g_hInst for later use.
+        // The instance handle passed into DllMain is saved
+        // in the global variable g_hInst for later use.
 
-		g_hInst = hDLL;
-		break;
-	case DLL_PROCESS_DETACH:
-	case DLL_THREAD_ATTACH:
-	case DLL_THREAD_DETACH:
-	default:
-		break;
-	}
-	return TRUE;
+        g_hInst = hDLL;
+        break;
+    case DLL_PROCESS_DETACH:
+    case DLL_THREAD_ATTACH:
+    case DLL_THREAD_DETACH:
+    default:
+        break;
+    }
+    return TRUE;
 }
 
 
@@ -322,30 +327,33 @@ BOOL APIENTRY DllMain(HANDLE hDLL,
 
 __declspec(dllexport) int WINAPI xlAutoOpen(void)
 {
-	static XLOPER12 xDLL;	// name of this DLL //
-	int i;					// loop index //
+    static XLOPER12 xDLL;	// name of this DLL //
+    int i;					// loop index //
 
-	//
-	// The name of the XLL is obtained by calling xlGetName. It is the first
-	// argument to the REGISTER function. Each row of g_rgWorksheetFuncs is
-	// then registered with xlfRegister.
-	//
+    //
+    // The name of the XLL is obtained by calling xlGetName. It is the first
+    // argument to the REGISTER function. Each row of g_rgWorksheetFuncs is
+    // then registered with xlfRegister.
+    //
 
-	Excel12f(xlGetName, &xDLL, 0);
+    Excel12f(xlGetName, &xDLL, 0);
 
-	for (i = 0; i < g_rgWorksheetFuncsRows; i++)
-		RegisterWorksheetFunc(&xDLL, i, NULL);
+    for (i = 0; i < g_rgWorksheetFuncsRows; i++)
+        RegisterWorksheetFunc(&xDLL, i, NULL);
 
-	// Register the sentiment functions (must come before xlFree below) //
-	ntu_sentiment_register(&xDLL);
+    // Register the sentiment functions (must come before xlFree below) //
+    ntu_sentiment_register(&xDLL);
 
-	// Remove the menu and toolbar that earlier builds added
-	RemoveLegacyMenuAndToolbar();
+    // Register the machine learning functions (also before xlFree) //
+    ntu_ml_register(&xDLL);
 
-	// Free the XLL filename //
-	Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
+    // Remove the menu and toolbar that earlier builds added
+    RemoveLegacyMenuAndToolbar();
 
-	return 1;
+    // Free the XLL filename //
+    Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
+
+    return 1;
 }
 
 
@@ -393,27 +401,28 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void)
 
 __declspec(dllexport) int WINAPI xlAutoClose(void)
 {
-	int i;
+    int i;
 
-	//
-	// Delete the names added by registering the functions.
-	//
-	// Due to a bug in Excel the following code to delete the defined names
-	// does not work.  There is no way to delete these
-	// names once they are Registered
-	// The code is left in, in hopes that it will be
-	// fixed in a future version.
-	//
+    //
+    // Delete the names added by registering the functions.
+    //
+    // Due to a bug in Excel the following code to delete the defined names
+    // does not work.  There is no way to delete these
+    // names once they are Registered
+    // The code is left in, in hopes that it will be
+    // fixed in a future version.
+    //
 
-	for (i = 0; i < g_rgWorksheetFuncsRows; i++)
-		Excel12f(xlfSetName, 0, 1, TempStr12(g_rgWorksheetFuncs[i][2]));
+    for (i = 0; i < g_rgWorksheetFuncsRows; i++)
+        Excel12f(xlfSetName, 0, 1, TempStr12(g_rgWorksheetFuncs[i][2]));
 
-	// Remove any leftover menu or toolbar
-	RemoveLegacyMenuAndToolbar();
+    // Remove any leftover menu or toolbar
+    RemoveLegacyMenuAndToolbar();
 
-	NTU_ClearObjects();   /* free all curve objects */
-	ntu_sentiment_shutdown();   /* free trained sentiment models */
-	return 1;
+    NTU_ClearObjects();   /* free all curve objects */
+    ntu_sentiment_shutdown();   /* free trained sentiment models */
+    ntu_ml_shutdown();          /* free trained machine learning models */
+    return 1;
 }
 
 
@@ -445,17 +454,17 @@ __declspec(dllexport) int WINAPI xlAutoClose(void)
 
 int lpwstricmp(LPWSTR s, LPWSTR t)
 {
-	int i;
+    int i;
 
-	if (wcslen(s) != *t)
-		return 1;
+    if (wcslen(s) != *t)
+        return 1;
 
-	for (i = 1; i <= s[0]; i++)
-	{
-		if (towlower(s[i - 1]) != towlower(t[i]))
-			return 1;
-	}
-	return 0;
+    for (i = 1; i <= s[0]; i++)
+    {
+        if (towlower(s[i - 1]) != towlower(t[i]))
+            return 1;
+    }
+    return 0;
 }
 
 
@@ -495,37 +504,37 @@ int lpwstricmp(LPWSTR s, LPWSTR t)
 
 __declspec(dllexport) LPXLOPER12 WINAPI xlAutoRegister12(LPXLOPER12 pxName)
 {
-	static XLOPER12 xDLL, xRegId;
-	int i;
+    static XLOPER12 xDLL, xRegId;
+    int i;
 
-	//
-	// This block initializes xRegId to a #VALUE! error first. This is done in
-	// case a function is not found to register. Next, the code loops through 
-	// the functions in g_rgFuncs[] and uses lpwstricmp to determine if the 
-	// current row in g_rgFuncs[] represents the function that needs to be 
-	// registered. When it finds the proper row, the function is registered 
-	// and the register ID is returned to Microsoft Excel. If no matching 
-	// function is found, an xRegId is returned containing a #VALUE! error.
-	//
+    //
+    // This block initializes xRegId to a #VALUE! error first. This is done in
+    // case a function is not found to register. Next, the code loops through 
+    // the functions in g_rgFuncs[] and uses lpwstricmp to determine if the 
+    // current row in g_rgFuncs[] represents the function that needs to be 
+    // registered. When it finds the proper row, the function is registered 
+    // and the register ID is returned to Microsoft Excel. If no matching 
+    // function is found, an xRegId is returned containing a #VALUE! error.
+    //
 
-	xRegId.xltype = xltypeErr;
-	xRegId.val.err = xlerrValue;
+    xRegId.xltype = xltypeErr;
+    xRegId.val.err = xlerrValue;
 
-	Excel12f(xlGetName, &xDLL, 0);
+    Excel12f(xlGetName, &xDLL, 0);
 
-	for (i = 0; i < g_rgWorksheetFuncsRows; i++)
-	{
-		if (!lpwstricmp(g_rgWorksheetFuncs[i][0], pxName->val.str))
-		{
-			RegisterWorksheetFunc(&xDLL, i, &xRegId);
-			/// Free oper returned by xl //
-			Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
-			return(LPXLOPER12)&xRegId;
-		}
-	}
+    for (i = 0; i < g_rgWorksheetFuncsRows; i++)
+    {
+        if (!lpwstricmp(g_rgWorksheetFuncs[i][0], pxName->val.str))
+        {
+            RegisterWorksheetFunc(&xDLL, i, &xRegId);
+            /// Free oper returned by xl //
+            Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
+            return(LPXLOPER12)&xRegId;
+        }
+    }
 
-	Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
-	return(LPXLOPER12)&xRegId;
+    Excel12f(xlFree, 0, 1, (LPXLOPER12)&xDLL);
+    return(LPXLOPER12)&xRegId;
 }
 
 ///***************************************************************************
@@ -550,14 +559,14 @@ __declspec(dllexport) LPXLOPER12 WINAPI xlAutoRegister12(LPXLOPER12 pxName)
 
 __declspec(dllexport) int WINAPI xlAutoAdd(void)
 {
-	XCHAR szBuf[255];
+    XCHAR szBuf[255];
 
-	wsprintfW((LPWSTR)szBuf, L"Thank you for adding NTULIB.XLL\n "
-		L"built on %hs at %hs", __DATE__, __TIME__);
+    wsprintfW((LPWSTR)szBuf, L"Thank you for adding NTULIB.XLL\n "
+        L"built on %hs at %hs", __DATE__, __TIME__);
 
-	// Display a dialog box indicating that the XLL was successfully added //
-	Excel12f(xlcAlert, 0, 2, TempStr12(szBuf), TempInt12(2));
-	return 1;
+    // Display a dialog box indicating that the XLL was successfully added //
+    Excel12f(xlcAlert, 0, 2, TempStr12(szBuf), TempInt12(2));
+    return 1;
 }
 
 ///***************************************************************************
@@ -587,10 +596,10 @@ __declspec(dllexport) int WINAPI xlAutoAdd(void)
 
 __declspec(dllexport) int WINAPI xlAutoRemove(void)
 {
-	// Show a dialog box indicating that the XLL was successfully removed //
-	Excel12f(xlcAlert, 0, 2, TempStr12(L"Thank you for removing NTULIB.XLL!"),
-		TempInt12(2));
-	return 1;
+    // Show a dialog box indicating that the XLL was successfully removed //
+    Excel12f(xlcAlert, 0, 2, TempStr12(L"Thank you for removing NTULIB.XLL!"),
+        TempInt12(2));
+    return 1;
 }
 
 ///***************************************************************************
@@ -623,31 +632,31 @@ __declspec(dllexport) int WINAPI xlAutoRemove(void)
 
 __declspec(dllexport) LPXLOPER12 WINAPI xlAddInManagerInfo12(LPXLOPER12 xAction)
 {
-	static XLOPER12 xInfo, xIntAction;
+    static XLOPER12 xInfo, xIntAction;
 
-	//
-	// This code coerces the passed-in value to an integer. This is how the
-	// code determines what is being requested. If it receives a 1, 
-	// it returns a string representing the long name. If it receives 
-	// anything else, it returns a #VALUE! error.
-	//
+    //
+    // This code coerces the passed-in value to an integer. This is how the
+    // code determines what is being requested. If it receives a 1, 
+    // it returns a string representing the long name. If it receives 
+    // anything else, it returns a #VALUE! error.
+    //
 
-	Excel12f(xlCoerce, &xIntAction, 2, xAction, TempInt12(xltypeInt));
+    Excel12f(xlCoerce, &xIntAction, 2, xAction, TempInt12(xltypeInt));
 
-	if (xIntAction.val.w == 1)
-	{
-		xInfo.xltype = xltypeStr;
-		xInfo.val.str = L"\015NTULib Add-In";
-	}
-	else
-	{
-		xInfo.xltype = xltypeErr;
-		xInfo.val.err = xlerrValue;
-	}
+    if (xIntAction.val.w == 1)
+    {
+        xInfo.xltype = xltypeStr;
+        xInfo.val.str = L"\015NTULib Add-In";
+    }
+    else
+    {
+        xInfo.xltype = xltypeErr;
+        xInfo.val.err = xlerrValue;
+    }
 
-	//Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
-	//for UDFs declared as thread safe, use alternate memory allocation mechanisms
-	return(LPXLOPER12)&xInfo;
+    //Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
+    //for UDFs declared as thread safe, use alternate memory allocation mechanisms
+    return(LPXLOPER12)&xInfo;
 }
 
 ///***************************************************************************
@@ -672,19 +681,19 @@ __declspec(dllexport) LPXLOPER12 WINAPI xlAddInManagerInfo12(LPXLOPER12 xAction)
 
 __declspec(dllexport) LPXLOPER12 WINAPI Func1(LPXLOPER12 x)
 {
-	static XLOPER12 xResult;
+    static XLOPER12 xResult;
 
-	//
-	// This function demonstrates returning a string value. The return
-	// type is set to a string and filled with the name of the function.
-	//
+    //
+    // This function demonstrates returning a string value. The return
+    // type is set to a string and filled with the name of the function.
+    //
 
-	xResult.xltype = xltypeStr;
-	xResult.val.str = L"\005Func1";
+    xResult.xltype = xltypeStr;
+    xResult.val.str = L"\005Func1";
 
-	//Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
-	//for UDFs declared as thread safe, use alternate memory allocation mechanisms
-	return(LPXLOPER12)&xResult;
+    //Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
+    //for UDFs declared as thread safe, use alternate memory allocation mechanisms
+    return(LPXLOPER12)&xResult;
 }
 
 ///***************************************************************************
@@ -715,134 +724,134 @@ __declspec(dllexport) LPXLOPER12 WINAPI Func1(LPXLOPER12 x)
 ///***************************************************************************
 
 __declspec(dllexport) LPXLOPER12 WINAPI FuncSum(
-	LPXLOPER12 px1, LPXLOPER12 px2, LPXLOPER12 px3, LPXLOPER12 px4,
-	LPXLOPER12 px5, LPXLOPER12 px6, LPXLOPER12 px7, LPXLOPER12 px8,
-	LPXLOPER12 px9, LPXLOPER12 px10, LPXLOPER12 px11, LPXLOPER12 px12,
-	LPXLOPER12 px13, LPXLOPER12 px14, LPXLOPER12 px15, LPXLOPER12 px16,
-	LPXLOPER12 px17, LPXLOPER12 px18, LPXLOPER12 px19, LPXLOPER12 px20,
-	LPXLOPER12 px21, LPXLOPER12 px22, LPXLOPER12 px23, LPXLOPER12 px24,
-	LPXLOPER12 px25, LPXLOPER12 px26, LPXLOPER12 px27, LPXLOPER12 px28,
-	LPXLOPER12 px29)
+    LPXLOPER12 px1, LPXLOPER12 px2, LPXLOPER12 px3, LPXLOPER12 px4,
+    LPXLOPER12 px5, LPXLOPER12 px6, LPXLOPER12 px7, LPXLOPER12 px8,
+    LPXLOPER12 px9, LPXLOPER12 px10, LPXLOPER12 px11, LPXLOPER12 px12,
+    LPXLOPER12 px13, LPXLOPER12 px14, LPXLOPER12 px15, LPXLOPER12 px16,
+    LPXLOPER12 px17, LPXLOPER12 px18, LPXLOPER12 px19, LPXLOPER12 px20,
+    LPXLOPER12 px21, LPXLOPER12 px22, LPXLOPER12 px23, LPXLOPER12 px24,
+    LPXLOPER12 px25, LPXLOPER12 px26, LPXLOPER12 px27, LPXLOPER12 px28,
+    LPXLOPER12 px29)
 {
-	static XLOPER12 xResult;// Return value 
-	double d = 0;				// Accumulate result 
-	int iArg;				// The argument being processed 
-	LPXLOPER12 FAR* ppxArg;	// Pointer to the argument being processed 
-	XLOPER12 xMulti;		// Argument coerced to xltypeMulti 
-	__int64 i;					// Row and column counters for arrays 
-	LPXLOPER12 px;			// Pointer into array 
-	int error = -1;			// -1 if no error; error code otherwise 
+    static XLOPER12 xResult;// Return value 
+    double d = 0;				// Accumulate result 
+    int iArg;				// The argument being processed 
+    LPXLOPER12 FAR* ppxArg;	// Pointer to the argument being processed 
+    XLOPER12 xMulti;		// Argument coerced to xltypeMulti 
+    __int64 i;					// Row and column counters for arrays 
+    LPXLOPER12 px;			// Pointer into array 
+    int error = -1;			// -1 if no error; error code otherwise 
 
-	//
-	// This block accumulates the arguments passed in. Because FuncSum is a
-	// Pascal function, the arguments will be evaluated right to left. For
-	// each argument, this code checks the type of the argument and then does
-	// things necessary to accumulate that argument type. Unless the caller
-	// actually specified all 29 arguments, there will be some missing
-	// arguments. The first case handles this. The second case handles
-	// arguments that are numbers. This case just adds the number to the
-	// accumulator. The third case handles references or arrays. It coerces
-	// references to an array. It then loops through the array, switching on
-	// XLOPER12 types and adding each number to the accumulator. The fourth
-	// case handles being passed an error. If this happens, the error is
-	// stored in error. The fifth and default case handles being passed
-	// something odd, in which case an error is set. Finally, a check is made
-	// to see if error was ever set. If so, an error of the same type is
-	// returned; if not, the accumulator value is returned.
-	//
+    //
+    // This block accumulates the arguments passed in. Because FuncSum is a
+    // Pascal function, the arguments will be evaluated right to left. For
+    // each argument, this code checks the type of the argument and then does
+    // things necessary to accumulate that argument type. Unless the caller
+    // actually specified all 29 arguments, there will be some missing
+    // arguments. The first case handles this. The second case handles
+    // arguments that are numbers. This case just adds the number to the
+    // accumulator. The third case handles references or arrays. It coerces
+    // references to an array. It then loops through the array, switching on
+    // XLOPER12 types and adding each number to the accumulator. The fourth
+    // case handles being passed an error. If this happens, the error is
+    // stored in error. The fifth and default case handles being passed
+    // something odd, in which case an error is set. Finally, a check is made
+    // to see if error was ever set. If so, an error of the same type is
+    // returned; if not, the accumulator value is returned.
+    //
 
-	for (iArg = 0; iArg < 29; iArg++)
-	{
-		ppxArg = &px1 + iArg;
+    for (iArg = 0; iArg < 29; iArg++)
+    {
+        ppxArg = &px1 + iArg;
 
-		switch ((*ppxArg)->xltype)
-		{
+        switch ((*ppxArg)->xltype)
+        {
 
-		case xltypeMissing:
-			break;
+        case xltypeMissing:
+            break;
 
-		case xltypeNum:
-			d += (*ppxArg)->val.num;
-			break;
+        case xltypeNum:
+            d += (*ppxArg)->val.num;
+            break;
 
-		case xltypeRef:
-		case xltypeSRef:
-		case xltypeMulti:
-			if (xlretUncalced == Excel12f(xlCoerce, &xMulti, 2,
-				(LPXLOPER12)*ppxArg, TempInt12(xltypeMulti)))
-			{
-				//
-				// That coerce might have failed due to an 
-				// uncalced cell, in which case, we need to 
-				// return immediately. Microsoft Excel will
-				// call us again in a moment after that cell
-				// has been calced.
-				//
-				return 0;
-			}
+        case xltypeRef:
+        case xltypeSRef:
+        case xltypeMulti:
+            if (xlretUncalced == Excel12f(xlCoerce, &xMulti, 2,
+                (LPXLOPER12)*ppxArg, TempInt12(xltypeMulti)))
+            {
+                //
+                // That coerce might have failed due to an 
+                // uncalced cell, in which case, we need to 
+                // return immediately. Microsoft Excel will
+                // call us again in a moment after that cell
+                // has been calced.
+                //
+                return 0;
+            }
 
-			for (i = 0;
-				i < (xMulti.val.array.rows * xMulti.val.array.columns);
-				i++)
-			{
+            for (i = 0;
+                i < (xMulti.val.array.rows * xMulti.val.array.columns);
+                i++)
+            {
 
-				// obtain a pointer to the current item //
-				px = xMulti.val.array.lparray + i;
+                // obtain a pointer to the current item //
+                px = xMulti.val.array.lparray + i;
 
-				// switch on XLOPER12 type //
-				switch (px->xltype)
-				{
+                // switch on XLOPER12 type //
+                switch (px->xltype)
+                {
 
-					// if a num accumulate it //
-				case xltypeNum:
-					d += px->val.num;
-					break;
+                    // if a num accumulate it //
+                case xltypeNum:
+                    d += px->val.num;
+                    break;
 
-					// if an error store in error //
-				case xltypeErr:
-					error = px->val.err;
-					break;
+                    // if an error store in error //
+                case xltypeErr:
+                    error = px->val.err;
+                    break;
 
-					// if missing do nothing //
-				case xltypeNil:
-					break;
+                    // if missing do nothing //
+                case xltypeNil:
+                    break;
 
-					// if anything else set error //
-				default:
-					error = xlerrValue;
-					break;
-				}
-			}
+                    // if anything else set error //
+                default:
+                    error = xlerrValue;
+                    break;
+                }
+            }
 
-			// free the returned array //
-			Excel12f(xlFree, 0, 1, (LPXLOPER12)&xMulti);
-			break;
+            // free the returned array //
+            Excel12f(xlFree, 0, 1, (LPXLOPER12)&xMulti);
+            break;
 
-		case xltypeErr:
-			error = (*ppxArg)->val.err;
-			break;
+        case xltypeErr:
+            error = (*ppxArg)->val.err;
+            break;
 
-		default:
-			error = xlerrValue;
-			break;
-		}
+        default:
+            error = xlerrValue;
+            break;
+        }
 
-	}
+    }
 
-	if (error != -1)
-	{
-		xResult.xltype = xltypeErr;
-		xResult.val.err = error;
-	}
-	else
-	{
-		xResult.xltype = xltypeNum;
-		xResult.val.num = d;
-	}
+    if (error != -1)
+    {
+        xResult.xltype = xltypeErr;
+        xResult.val.err = error;
+    }
+    else
+    {
+        xResult.xltype = xltypeNum;
+        xResult.val.num = d;
+    }
 
-	//Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
-	//for UDFs declared as thread safe, use alternate memory allocation mechanisms
-	return(LPXLOPER12)&xResult;
+    //Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
+    //for UDFs declared as thread safe, use alternate memory allocation mechanisms
+    return(LPXLOPER12)&xResult;
 }
 
 
@@ -869,52 +878,52 @@ __declspec(dllexport) LPXLOPER12 WINAPI FuncSum(
 
 __declspec(dllexport) LPXLOPER12 WINAPI FuncFib(LPXLOPER12 n)
 {
-	static XLOPER12 xResult;
-	XLOPER12 xlt;
-	int val, max, error = -1;
-	int fib[2] = { 1,1 };
-	switch (n->xltype)
-	{
-	case xltypeNum:
-		max = (int)n->val.num;
-		if (max < 0)
-			error = xlerrValue;
-		for (val = 3; val <= max; val++)
-		{
-			fib[val % 2] += fib[(val + 1) % 2];
-		}
-		xResult.xltype = xltypeNum;
-		xResult.val.num = fib[(val + 1) % 2];
-		break;
-	case xltypeSRef:
-		error = Excel12f(xlCoerce, &xlt, 2, n, TempInt12(xltypeInt));
-		if (!error)
-		{
-			error = -1;
-			max = xlt.val.w;
-			if (max < 0)
-				error = xlerrValue;
-			for (val = 3; val <= max; val++)
-			{
-				fib[val % 2] += fib[(val + 1) % 2];
-			}
-			xResult.xltype = xltypeNum;
-			xResult.val.num = fib[(val + 1) % 2];
-		}
-		Excel12f(xlFree, 0, 1, &xlt);
-		break;
-	default:
-		error = xlerrValue;
-		break;
-	}
+    static XLOPER12 xResult;
+    XLOPER12 xlt;
+    int val, max, error = -1;
+    int fib[2] = { 1,1 };
+    switch (n->xltype)
+    {
+    case xltypeNum:
+        max = (int)n->val.num;
+        if (max < 0)
+            error = xlerrValue;
+        for (val = 3; val <= max; val++)
+        {
+            fib[val % 2] += fib[(val + 1) % 2];
+        }
+        xResult.xltype = xltypeNum;
+        xResult.val.num = fib[(val + 1) % 2];
+        break;
+    case xltypeSRef:
+        error = Excel12f(xlCoerce, &xlt, 2, n, TempInt12(xltypeInt));
+        if (!error)
+        {
+            error = -1;
+            max = xlt.val.w;
+            if (max < 0)
+                error = xlerrValue;
+            for (val = 3; val <= max; val++)
+            {
+                fib[val % 2] += fib[(val + 1) % 2];
+            }
+            xResult.xltype = xltypeNum;
+            xResult.val.num = fib[(val + 1) % 2];
+        }
+        Excel12f(xlFree, 0, 1, &xlt);
+        break;
+    default:
+        error = xlerrValue;
+        break;
+    }
 
-	if (error != -1)
-	{
-		xResult.xltype = xltypeErr;
-		xResult.val.err = error;
-	}
+    if (error != -1)
+    {
+        xResult.xltype = xltypeErr;
+        xResult.val.err = error;
+    }
 
-	//Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
-	//for UDFs declared as thread safe, use alternate memory allocation mechanisms
-	return(LPXLOPER12)&xResult;
+    //Word of caution - returning static XLOPERs/XLOPER12s is not thread safe
+    //for UDFs declared as thread safe, use alternate memory allocation mechanisms
+    return(LPXLOPER12)&xResult;
 }
