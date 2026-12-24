@@ -81,7 +81,7 @@ NTULIB_ML_FLAGS = /std:c++17 /Zc:__cplusplus /O2 /bigobj /utf-8 /W3 /wd4244 /EHs
 CPPFLAGS        =/Od /W3 /WX /EHsc /Zi /MDd /Fd"$(NTULIB_PDB)" /Fo"$(NTULIBBUILDDIR)\\"
 !else
 CPPFLAGS        =/O2 /W3 /WX /EHsc /MT /Fo"$(NTULIBBUILDDIR)\\"
-!endifv
+!endif
 
 minclean:
 	$(RM) "$(NTULIBBUILDDIR)\*.obj" 1>nul 2>nul
