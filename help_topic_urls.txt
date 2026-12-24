@@ -35,3 +35,16 @@ NTU_NB_TOPWORDS       L"https://erictham.github.io/NTULib/functions/ntu-nb-topwo
 NTU_NB_INFO           L"https://erictham.github.io/NTULib/functions/ntu-nb-info.html!0"
 NTU_NB_SAVE           L"https://erictham.github.io/NTULib/functions/ntu-nb-save.html!0"
 NTU_NB_LOAD           L"https://erictham.github.io/NTULib/functions/ntu-nb-load.html!0"
+
+Machine learning functions (xll_ml.cpp, help topic set in the specs() table, not in NTULIB.C):
+NTU_ADABOOST_TRAIN    L"https://erictham.github.io/NTULib/functions/ntu-adaboost-train.html!0"
+NTU_DTREE_TRAIN       L"https://erictham.github.io/NTULib/functions/ntu-dtree-train.html!0"
+NTU_LOGIT_TRAIN       L"https://erictham.github.io/NTULib/functions/ntu-logit-train.html!0"
+NTU_ML_PREDICT        L"https://erictham.github.io/NTULib/functions/ntu-ml-predict.html!0"
+NTU_ML_PROBA          L"https://erictham.github.io/NTULib/functions/ntu-ml-proba.html!0"
+NTU_ML_INFO           L"https://erictham.github.io/NTULib/functions/ntu-ml-info.html!0"
+NTU_LOGIT_COEF        L"https://erictham.github.io/NTULib/functions/ntu-logit-coef.html!0"
+NTU_DTREE_RULES       L"https://erictham.github.io/NTULib/functions/ntu-dtree-rules.html!0"
+NTU_KMEANS            L"https://erictham.github.io/NTULib/functions/ntu-kmeans.html!0"
+NTU_KMEANS_CENTERS    L"https://erictham.github.io/NTULib/functions/ntu-kmeans-centers.html!0"
+NTU_DBSCAN            L"https://erictham.github.io/NTULib/functions/ntu-dbscan.html!0"
